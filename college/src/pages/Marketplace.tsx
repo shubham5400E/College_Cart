@@ -1,66 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { supabase } from '@/lib/supabaseClient';
 import { Search, Filter, Grid, List } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ProductCard } from '@/components/marketplace/ProductCard';
 import { Filters } from '@/components/marketplace/Filters';
 
-// Mock data for products
-const mockProducts = [
-  {
-    id: '1',
-    title: 'Calculus and Analytic Geometry',
-    description: 'Essential mathematics textbook for engineering students. Good condition with minimal highlighting.',
-    price: 2500,
-    originalPrice: 4000,
-    category: 'books' as const,
-    condition: 'good' as const,
-    image: '/placeholder.svg',
-    seller: {
-      name: 'John Doe',
-      rating: 4.8,
-      year: '3rd Year'
-    },
-    location: 'Main Campus',
-    posted: '2 days ago',
-    saved: false
-  },
-  {
-    id: '2',
-    title: 'iPhone 13 - 128GB',
-    description: 'Excellent condition iPhone 13 with original box and charger. No scratches.',
-    price: 45000,
-    originalPrice: 65000,
-    category: 'gadgets' as const,
-    condition: 'excellent' as const,
-    image: '/placeholder.svg',
-    seller: {
-      name: 'Sarah Wilson',
-      rating: 4.9,
-      year: '2nd Year'
-    },
-    location: 'North Campus',
-    posted: '1 day ago',
-    saved: true
-  },
-  {
-    id: '3',
-    title: 'Computer Networks Notes',
-    description: 'Comprehensive notes for CS301 Computer Networks. Includes diagrams and examples.',
-    price: 500,
-    category: 'notes' as const,
-    condition: 'excellent' as const,
-    image: '/placeholder.svg',
-    seller: {
-      name: 'Mike Chen',
-      rating: 4.7,
-      year: '4th Year'
-    },
-    location: 'Engineering Block',
-    posted: '3 days ago',
-    saved: false
-  },
-];
+// ...existing code...
 
 const Marketplace = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -73,14 +19,27 @@ const Marketplace = () => {
     location: '',
     sortBy: 'newest'
   });
+  const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const filteredProducts = mockProducts.filter(product => {
-    const matchesSearch = product.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         product.description.toLowerCase().includes(searchQuery.toLowerCase());
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      const { data, error } = await supabase.from('products').select('*');
+      if (!error && data) {
+        setProducts(data);
+      }
+      setLoading(false);
+    };
+    fetchProducts();
+  }, []);
+
+  const filteredProducts = products.filter(product => {
+    const matchesSearch = product.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         product.description?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = !filters.category || product.category === filters.category;
     const matchesCondition = !filters.condition || product.condition === filters.condition;
     const matchesPrice = product.price >= filters.priceRange[0] && product.price <= filters.priceRange[1];
-    
     return matchesSearch && matchesCategory && matchesCondition && matchesPrice;
   });
 
@@ -163,9 +122,12 @@ const Marketplace = () => {
                   : 'space-y-4'
               }>
                 {filteredProducts.map((product) => (
-                  <ProductCard 
-                    key={product.id} 
-                    product={product} 
+                  <ProductCard
+                    key={product.id}
+                    product={{
+                      ...product,
+                      image: product.image_url || '/placeholder.svg', // use image_url from DB
+                    }}
                     viewMode={viewMode}
                   />
                 ))}

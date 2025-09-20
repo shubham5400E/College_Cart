@@ -12,14 +12,8 @@ interface Product {
   category: 'books' | 'notes' | 'gadgets';
   condition: 'excellent' | 'good' | 'fair';
   image: string;
-  seller: {
-    name: string;
-    rating: number;
-    year: string;
-  };
   location: string;
-  posted: string;
-  saved: boolean;
+  saved?: boolean;
 }
 
 interface ProductCardProps {
@@ -88,21 +82,9 @@ export const ProductCard = ({ product, viewMode }: ProductCardProps) => {
                     </span>
                   )}
                 </div>
-                <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-1">
-                  <div className="flex items-center space-x-1">
-                    <Star className="h-3 w-3 fill-primary text-primary" />
-                    <span>{product.seller.rating}</span>
-                    <span>•</span>
-                    <span>{product.seller.name}</span>
-                  </div>
-                  <div className="flex items-center space-x-1">
-                    <MapPin className="h-3 w-3" />
-                    <span>{product.location}</span>
-                  </div>
-                  <div className="flex items-center space-x-1">
-                    <Clock className="h-3 w-3" />
-                    <span>{product.posted}</span>
-                  </div>
+                <div className="flex items-center space-x-1 text-sm text-muted-foreground mt-1">
+                  <MapPin className="h-3 w-3" />
+                  <span>{product.location}</span>
                 </div>
               </div>
             </div>
@@ -116,7 +98,7 @@ export const ProductCard = ({ product, viewMode }: ProductCardProps) => {
     <Link to={`/product/${product.id}`}>
       <div className="card-glass border card-hover overflow-hidden">
         <div className="relative">
-          <div className="aspect-square bg-muted"></div>
+          <img src={product.image} alt={product.title} className="aspect-square object-cover w-full h-full bg-muted" />
           <Button
             variant="ghost"
             size="icon"
@@ -149,23 +131,9 @@ export const ProductCard = ({ product, viewMode }: ProductCardProps) => {
             )}
           </div>
           
-          <div className="space-y-2">
-            <div className="flex items-center space-x-1 text-sm text-muted-foreground">
-              <Star className="h-3 w-3 fill-primary text-primary" />
-              <span>{product.seller.rating}</span>
-              <span>•</span>
-              <span>{product.seller.name}</span>
-            </div>
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <div className="flex items-center space-x-1">
-                <MapPin className="h-3 w-3" />
-                <span>{product.location}</span>
-              </div>
-              <div className="flex items-center space-x-1">
-                <Clock className="h-3 w-3" />
-                <span>{product.posted}</span>
-              </div>
-            </div>
+          <div className="flex items-center space-x-1 text-sm text-muted-foreground">
+            <MapPin className="h-3 w-3" />
+            <span>{product.location}</span>
           </div>
         </div>
       </div>
